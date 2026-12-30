@@ -39,7 +39,14 @@ export function loadConfig(): HostConfig {
       [
         process.env.SCRCPY_SERVER_PATH ?? "",
         join(here, "..", "vendor", "scrcpy-server"),
-        join(process.env.USERPROFILE ?? "", "scoop", "apps", "scrcpy", "4.1", "scrcpy-server"),
+        join(
+          process.env.USERPROFILE ?? "",
+          "scoop",
+          "apps",
+          "scrcpy",
+          "4.1",
+          "scrcpy-server",
+        ),
       ],
       join(here, "..", "vendor", "scrcpy-server"),
     ),

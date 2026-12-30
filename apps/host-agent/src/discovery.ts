@@ -33,7 +33,9 @@ async function enrichPhysical(
     const [serialNo, model, version, size] = await Promise.all([
       adb.shell(serial, ["getprop", "ro.serialno"]).catch(() => ""),
       adb.shell(serial, ["getprop", "ro.product.model"]).catch(() => ""),
-      adb.shell(serial, ["getprop", "ro.build.version.release"]).catch(() => ""),
+      adb
+        .shell(serial, ["getprop", "ro.build.version.release"])
+        .catch(() => ""),
       adb.shell(serial, ["wm", "size"]).catch(() => ""),
     ]);
     const stable = serialNo.trim() || serial;
@@ -44,11 +46,19 @@ async function enrichPhysical(
       screen: parseWmSize(size),
     };
   } catch {
-    return { id: serial, model: fallbackModel, androidVersion: null, screen: null };
+    return {
+      id: serial,
+      model: fallbackModel,
+      androidVersion: null,
+      screen: null,
+    };
   }
 }
 
-export async function discoverDevices(adb: AdbClient, gmtool: GmtoolClient): Promise<DeviceInfo[]> {
+export async function discoverDevices(
+  adb: AdbClient,
+  gmtool: GmtoolClient,
+): Promise<DeviceInfo[]> {
   const [adbRaw, instances] = await Promise.all([
     adb.devicesRaw(),
     gmtool.list().catch(() => [] as GmtoolInstance[]),
@@ -66,7 +76,8 @@ export async function discoverDevices(adb: AdbClient, gmtool: GmtoolClient): Pro
     }
     let id = instance.uuid;
     let model: string | null = instance.recipe?.osimage?.name ?? instance.name;
-    let androidVersion: string | null = instance.recipe?.osimage?.android_version ?? null;
+    let androidVersion: string | null =
+      instance.recipe?.osimage?.android_version ?? null;
     let screen: DeviceInfo["screen"] = null;
     let state = adbRow?.state ?? mapGenymotionState(instance.state);
     if (adbRow?.state === "device" && serial) {
@@ -95,11 +106,19 @@ export async function discoverDevices(adb: AdbClient, gmtool: GmtoolClient): Pro
     if (usedSerials.has(row.serial)) {
       continue;
     }
-    if (row.serial.startsWith("127.0.0.1:") || row.serial.startsWith("localhost:")) {
+    if (
+      row.serial.startsWith("127.0.0.1:") ||
+      row.serial.startsWith("localhost:")
+    ) {
       const extra =
         row.state === "device"
           ? await enrichPhysical(adb, row.serial, row.model)
-          : { id: row.serial, model: row.model, androidVersion: null, screen: null };
+          : {
+              id: row.serial,
+              model: row.model,
+              androidVersion: null,
+              screen: null,
+            };
       devices.push({
         id: extra.id,
         serial: row.serial,
@@ -117,7 +136,12 @@ export async function discoverDevices(adb: AdbClient, gmtool: GmtoolClient): Pro
     const extra =
       row.state === "device"
         ? await enrichPhysical(adb, row.serial, row.model)
-        : { id: row.serial, model: row.model, androidVersion: null, screen: null };
+        : {
+            id: row.serial,
+            model: row.model,
+            androidVersion: null,
+            screen: null,
+          };
     devices.push({
       id: extra.id,
       serial: row.serial,
@@ -135,7 +159,10 @@ export async function discoverDevices(adb: AdbClient, gmtool: GmtoolClient): Pro
   return devices;
 }
 
-export function findDevice(devices: DeviceInfo[], id: string): DeviceInfo | undefined {
+export function findDevice(
+  devices: DeviceInfo[],
+  id: string,
+): DeviceInfo | undefined {
   return devices.find(
     (device) =>
       device.id === id ||

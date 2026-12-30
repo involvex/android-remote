@@ -154,8 +154,7 @@ h1 {
   min-height: 520px;
   display: grid;
   place-items: center;
-  background:
-    linear-gradient(180deg, #0c0d0a, #171910);
+  background: linear-gradient(180deg, #0c0d0a, #171910);
   border-radius: 28px;
   border: 10px solid #2a2e22;
   overflow: hidden;

@@ -36,12 +36,19 @@ export function classifyGesture(input: {
   moveThreshold?: number;
   longPressMs?: number;
 }): ClassifiedGesture {
-  const distance = Math.hypot(input.end.x - input.start.x, input.end.y - input.start.y);
+  const distance = Math.hypot(
+    input.end.x - input.start.x,
+    input.end.y - input.start.y,
+  );
   const moveThreshold = input.moveThreshold ?? MOVE_THRESHOLD;
   if (distance > moveThreshold) {
     return {
       kind: "swipe",
-      durationMs: clamp(Math.round(input.durationMs), MIN_SWIPE_MS, MAX_SWIPE_MS),
+      durationMs: clamp(
+        Math.round(input.durationMs),
+        MIN_SWIPE_MS,
+        MAX_SWIPE_MS,
+      ),
     };
   }
   if (input.durationMs >= (input.longPressMs ?? LONG_PRESS_MS)) {
@@ -58,13 +65,23 @@ export function wheelToSwipe(
   origin: Point,
   deltaX: number,
   deltaY: number,
-): { x1: number; y1: number; x2: number; y2: number; durationMs: number } | null {
+): {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  durationMs: number;
+} | null {
   if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1) {
     return null;
   }
   const scale = 0.55;
   const dx = clamp(-deltaX * scale, -screen.width * 0.45, screen.width * 0.45);
-  const dy = clamp(-deltaY * scale, -screen.height * 0.45, screen.height * 0.45);
+  const dy = clamp(
+    -deltaY * scale,
+    -screen.height * 0.45,
+    screen.height * 0.45,
+  );
   const x1 = clamp(origin.x, 8, screen.width - 8);
   const y1 = clamp(origin.y, 8, screen.height - 8);
   return {

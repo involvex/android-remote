@@ -21,7 +21,10 @@
     "setup:scrcpy": "bun apps/host-agent/scripts/setup-scrcpy-server.mjs",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun test",
-    "build": "bun run --filter '*' build"
+    "build": "bun run --filter '*' build",
+    "format": "bun fmt",
+    "lint": "bun lint",
+    "prebuild": "bun format && bun lint --fix && bun typecheck"
   },
   "devDependencies": {
     "@types/bun": "^1.2.19",

@@ -22,7 +22,10 @@ adb-HULFY5WW8H5H5DOF-ibBWk9._adb-tls-connect._tcp device product:dash_global mod
 
 describe("parseWmSize", () => {
   it("reads physical size", () => {
-    expect(parseWmSize("Physical size: 1280x2772\n")).toEqual({ width: 1280, height: 2772 });
+    expect(parseWmSize("Physical size: 1280x2772\n")).toEqual({
+      width: 1280,
+      height: 2772,
+    });
   });
 });
 

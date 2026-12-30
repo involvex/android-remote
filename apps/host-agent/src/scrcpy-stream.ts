@@ -55,12 +55,17 @@ function readExact(socket: net.Socket, size: number): Promise<Buffer> {
   });
 }
 
-async function connectWithRetry(port: number, attempts = 50): Promise<net.Socket> {
+async function connectWithRetry(
+  port: number,
+  attempts = 50,
+): Promise<net.Socket> {
   let last: unknown;
   for (let i = 0; i < attempts; i += 1) {
     try {
       const socket = await new Promise<net.Socket>((resolve, reject) => {
-        const sock = net.connect({ host: "127.0.0.1", port }, () => resolve(sock));
+        const sock = net.connect({ host: "127.0.0.1", port }, () =>
+          resolve(sock),
+        );
         sock.once("error", reject);
       });
       socket.setNoDelay(true);
@@ -70,7 +75,9 @@ async function connectWithRetry(port: number, attempts = 50): Promise<net.Socket
       await new Promise((r) => setTimeout(r, 100));
     }
   }
-  throw last instanceof Error ? last : new Error("Could not connect to scrcpy tunnel");
+  throw last instanceof Error
+    ? last
+    : new Error("Could not connect to scrcpy tunnel");
 }
 
 export class ScrcpyStreamer {
@@ -148,7 +155,10 @@ export class ScrcpyStreamer {
       await readExact(socket, 1);
       await readExact(socket, 64);
       const codec = await readExact(socket, 4);
-      if (codec.toString("ascii") !== "h264" && codec.readUInt32BE(0) !== 0x68323634) {
+      if (
+        codec.toString("ascii") !== "h264" &&
+        codec.readUInt32BE(0) !== 0x68323634
+      ) {
         // accept either ascii or big-endian codec id
       }
 

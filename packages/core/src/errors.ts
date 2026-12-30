@@ -31,7 +31,12 @@ export function mapGmtoolExit(code: number, message: string): RemoteError {
     case 5:
       return new RemoteError("device_not_found", message, 404);
     case 6:
-      return new RemoteError("cant_login", message, 401, "Sign in to Genymotion with gmtool auth.");
+      return new RemoteError(
+        "cant_login",
+        message,
+        401,
+        "Sign in to Genymotion with gmtool auth.",
+      );
     case 9:
     case 14:
       return new RemoteError(

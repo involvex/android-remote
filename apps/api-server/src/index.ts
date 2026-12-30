@@ -6,10 +6,17 @@ import cors from "cors";
 import express from "express";
 import httpProxy from "http-proxy";
 
-const hostAgent = process.env.HOST_AGENT_URL ?? "http://host.docker.internal:8765";
+const hostAgent =
+  process.env.HOST_AGENT_URL ?? "http://host.docker.internal:8765";
 const token = process.env.ANDROID_REMOTE_TOKEN ?? "";
 const port = Number(process.env.API_PORT ?? "8080");
-const webDist = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "web", "dist");
+const webDist = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "web",
+  "dist",
+);
 
 const proxy = httpProxy.createProxyServer({
   target: hostAgent,
@@ -21,7 +28,9 @@ proxy.on("error", (error, _req, res) => {
   const message = error instanceof Error ? error.message : "proxy error";
   if ("writeHead" in res) {
     res.writeHead(502, { "content-type": "application/json" });
-    res.end(JSON.stringify({ error: { code: "host_agent_unreachable", message } }));
+    res.end(
+      JSON.stringify({ error: { code: "host_agent_unreachable", message } }),
+    );
   }
 });
 
@@ -44,7 +53,9 @@ app.use((req, res, next) => {
     next();
     return;
   }
-  res.status(401).json({ error: { code: "unauthenticated", message: "Missing or invalid token" } });
+  res.status(401).json({
+    error: { code: "unauthenticated", message: "Missing or invalid token" },
+  });
 });
 
 app.get("/healthz", (_req, res) => {
@@ -62,7 +73,12 @@ app.use((req, res, next) => {
 if (existsSync(webDist)) {
   app.use(express.static(webDist));
   app.use((req, res, next) => {
-    if (req.path.startsWith("/api") || req.path.startsWith("/mcp") || req.path.startsWith("/ws") || req.path === "/healthz") {
+    if (
+      req.path.startsWith("/api") ||
+      req.path.startsWith("/mcp") ||
+      req.path.startsWith("/ws") ||
+      req.path === "/healthz"
+    ) {
       next();
       return;
     }
@@ -76,5 +92,7 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 server.listen(port, "0.0.0.0", () => {
-  console.error(`android-remote api-server http://0.0.0.0:${port} -> ${hostAgent}`);
+  console.error(
+    `android-remote api-server http://0.0.0.0:${port} -> ${hostAgent}`,
+  );
 });

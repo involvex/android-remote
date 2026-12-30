@@ -5,15 +5,30 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const VERSION = "4.1";
-const EXPECTED_SHA256 = "deacb991ed2509715160ffdc7907e47b4160eb30d1566217e9047fd5b8850cae";
+const EXPECTED_SHA256 =
+  "deacb991ed2509715160ffdc7907e47b4160eb30d1566217e9047fd5b8850cae";
 const here = dirname(fileURLToPath(import.meta.url));
 const vendorDir = join(here, "..", "vendor");
 const dest = join(vendorDir, "scrcpy-server");
 
 const candidates = [
   process.env.SCRCPY_SERVER_PATH,
-  join(process.env.USERPROFILE ?? "", "scoop", "apps", "scrcpy", VERSION, "scrcpy-server"),
-  join(process.env.USERPROFILE ?? "", "scoop", "apps", "scrcpy", "current", "scrcpy-server"),
+  join(
+    process.env.USERPROFILE ?? "",
+    "scoop",
+    "apps",
+    "scrcpy",
+    VERSION,
+    "scrcpy-server",
+  ),
+  join(
+    process.env.USERPROFILE ?? "",
+    "scoop",
+    "apps",
+    "scrcpy",
+    "current",
+    "scrcpy-server",
+  ),
   "C:\\Users\\lukas\\scoop\\apps\\scrcpy\\4.1\\scrcpy-server",
 ].filter(Boolean);
 
@@ -28,11 +43,16 @@ async function main() {
     if (candidate && existsSync(candidate)) {
       await copyFile(candidate, dest);
       const hash = await sha256(dest);
-      await writeFile(join(vendorDir, "scrcpy-server.sha256"), `${hash}  scrcpy-server\n`);
+      await writeFile(
+        join(vendorDir, "scrcpy-server.sha256"),
+        `${hash}  scrcpy-server\n`,
+      );
       console.log(`Copied scrcpy-server ${VERSION} from ${candidate}`);
       console.log(`sha256 ${hash}`);
       if (hash !== EXPECTED_SHA256) {
-        console.warn("Hash differs from the pinned scoop 4.1 binary; streaming still uses this local copy.");
+        console.warn(
+          "Hash differs from the pinned scoop 4.1 binary; streaming still uses this local copy.",
+        );
       }
       return;
     }

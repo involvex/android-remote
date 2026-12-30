@@ -4,3 +4,14 @@ linker = "hoisted"
 [test]
 root = "."
 timeout = 15000
+
+[fmt]
+# printWidth = 100
+# semi = false
+
+[lint]
+# typeAware = true   # also run the rules that need types
+
+[lint.rules]
+# "no-console" = "warn"
+# "eqeqeq" = ["error", "smart"]

@@ -16,8 +16,16 @@ export type ExecBufferResult = {
 };
 
 export type CommandRunner = {
-  execFile(file: string, args: string[], timeoutMs?: number): Promise<ExecResult>;
-  execFileBuffer(file: string, args: string[], timeoutMs?: number): Promise<ExecBufferResult>;
+  execFile(
+    file: string,
+    args: string[],
+    timeoutMs?: number,
+  ): Promise<ExecResult>;
+  execFileBuffer(
+    file: string,
+    args: string[],
+    timeoutMs?: number,
+  ): Promise<ExecBufferResult>;
 };
 
 export const nodeRunner: CommandRunner = {
@@ -55,7 +63,9 @@ export const nodeRunner: CommandRunner = {
       });
       return {
         stdout: Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout),
-        stderr: Buffer.isBuffer(stderr) ? stderr.toString("utf8") : String(stderr),
+        stderr: Buffer.isBuffer(stderr)
+          ? stderr.toString("utf8")
+          : String(stderr),
         code: 0,
       };
     } catch (error) {
@@ -75,7 +85,11 @@ export const nodeRunner: CommandRunner = {
           ? err.stderr.toString("utf8")
           : String(err.stderr)
         : String(err.message ?? "");
-      return { stdout, stderr, code: typeof err.code === "number" ? err.code : 1 };
+      return {
+        stdout,
+        stderr,
+        code: typeof err.code === "number" ? err.code : 1,
+      };
     }
   },
 };

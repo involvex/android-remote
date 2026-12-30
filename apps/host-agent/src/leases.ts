@@ -52,7 +52,11 @@ export class LeaseStore {
       return;
     }
     if (lease.token !== token) {
-      throw new RemoteError("lease_mismatch", "Lease token does not match", 403);
+      throw new RemoteError(
+        "lease_mismatch",
+        "Lease token does not match",
+        403,
+      );
     }
     this.leases.delete(deviceId);
   }
@@ -60,10 +64,18 @@ export class LeaseStore {
   require(deviceId: string, token: string | undefined): Lease {
     const lease = this.get(deviceId);
     if (!lease) {
-      throw new RemoteError("lease_required", "Acquire a device lease before controlling it", 409);
+      throw new RemoteError(
+        "lease_required",
+        "Acquire a device lease before controlling it",
+        409,
+      );
     }
     if (!token || lease.token !== token) {
-      throw new RemoteError("device_busy", `Device is controlled by ${lease.owner}`, 409);
+      throw new RemoteError(
+        "device_busy",
+        `Device is controlled by ${lease.owner}`,
+        409,
+      );
     }
     return lease;
   }

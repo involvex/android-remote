@@ -120,7 +120,8 @@ export function App() {
   }, [lease, selected]);
 
   const selectedState = selected?.state;
-  const selectedOnlineId = selected && selectedState === "device" ? selected.id : null;
+  const selectedOnlineId =
+    selected && selectedState === "device" ? selected.id : null;
 
   useEffect(() => {
     const safeCloseDecoder = () => {
@@ -283,7 +284,8 @@ export function App() {
         setLease(next);
         setError(null);
         window.setTimeout(() => {
-          const surface = mode === "scrcpy" ? canvasRef.current : imageRef.current;
+          const surface =
+            mode === "scrcpy" ? canvasRef.current : imageRef.current;
           surface?.focus();
         }, 0);
       } catch (err) {
@@ -328,7 +330,13 @@ export function App() {
   );
 
   const sendSwipe = useCallback(
-    (body: { x1: number; y1: number; x2: number; y2: number; durationMs: number }) => {
+    (body: {
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      durationMs: number;
+    }) => {
       const device = selectedRef.current;
       const current = leaseRef.current;
       if (!device || !current) {
@@ -413,7 +421,8 @@ export function App() {
         return;
       }
       const surface =
-        (mode === "scrcpy" ? canvasRef.current : imageRef.current) ?? canvasRef.current;
+        (mode === "scrcpy" ? canvasRef.current : imageRef.current) ??
+        canvasRef.current;
       if (!surface) {
         return;
       }
@@ -427,7 +436,12 @@ export function App() {
       if (!origin) {
         return;
       }
-      const swipe = wheelToSwipe(device.screen, origin, event.deltaX, event.deltaY);
+      const swipe = wheelToSwipe(
+        device.screen,
+        origin,
+        event.deltaX,
+        event.deltaY,
+      );
       if (swipe) {
         sendSwipe(swipe);
       }
@@ -436,7 +450,9 @@ export function App() {
     return () => phone.removeEventListener("wheel", onWheel);
   }, [mode, selectedOnlineId, sendSwipe]);
 
-  function onPointerDown(event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>) {
+  function onPointerDown(
+    event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>,
+  ) {
     const device = selectedRef.current;
     if (!device) {
       return;
@@ -447,10 +463,16 @@ export function App() {
     if (!point) {
       return;
     }
-    pointerRef.current = { start: point, current: point, startedAt: performance.now() };
+    pointerRef.current = {
+      start: point,
+      current: point,
+      startedAt: performance.now(),
+    };
   }
 
-  function onPointerMove(event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>) {
+  function onPointerMove(
+    event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>,
+  ) {
     const session = pointerRef.current;
     const device = selectedRef.current;
     if (!session || !device) {
@@ -462,7 +484,9 @@ export function App() {
     }
   }
 
-  function onPointerUp(event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>) {
+  function onPointerUp(
+    event: ReactPointerEvent<HTMLCanvasElement | HTMLImageElement>,
+  ) {
     const session = pointerRef.current;
     pointerRef.current = null;
     const device = selectedRef.current;
@@ -522,7 +546,11 @@ export function App() {
           <h1>Android Remote</h1>
         </div>
         <div className="top-actions">
-          <button type="button" className="ghost" onClick={() => setHelpOpen((open) => !open)}>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => setHelpOpen((open) => !open)}
+          >
             Shortcuts
           </button>
           <button type="button" onClick={() => void refresh()}>
@@ -537,7 +565,11 @@ export function App() {
         <div className="help" role="dialog" aria-label="Keyboard shortcuts">
           <div className="help-head">
             <h2>Shortcuts</h2>
-            <button type="button" className="ghost" onClick={() => setHelpOpen(false)}>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => setHelpOpen(false)}
+            >
               Close
             </button>
           </div>
@@ -560,17 +592,23 @@ export function App() {
               <li key={device.id}>
                 <button
                   type="button"
-                  className={device.id === selectedId ? "device active" : "device"}
+                  className={
+                    device.id === selectedId ? "device active" : "device"
+                  }
                   onClick={() => {
                     setSelectedId(device.id);
                     setLease(null);
                   }}
                 >
-                  <span className={`badge ${device.source}`}>{device.source}</span>
+                  <span className={`badge ${device.source}`}>
+                    {device.source}
+                  </span>
                   <strong>{device.name}</strong>
                   <span className="meta">
                     {device.state}
-                    {device.androidVersion ? ` · Android ${device.androidVersion}` : ""}
+                    {device.androidVersion
+                      ? ` · Android ${device.androidVersion}`
+                      : ""}
                   </span>
                 </button>
               </li>
@@ -589,8 +627,13 @@ export function App() {
                 <div>
                   <h2>{selected.name}</h2>
                   <p>
-                    {selected.model} · {selected.serial ?? "no adb serial"} · stream {mode}
-                    {lease ? (screenFocused ? " · keyboard live" : " · click screen for keys") : ""}
+                    {selected.model} · {selected.serial ?? "no adb serial"} ·
+                    stream {mode}
+                    {lease
+                      ? screenFocused
+                        ? " · keyboard live"
+                        : " · click screen for keys"
+                      : ""}
                   </p>
                 </div>
                 <div className="lease-box">
@@ -603,10 +646,17 @@ export function App() {
                     </>
                   ) : (
                     <>
-                      <button type="button" onClick={() => void takeControl(false)}>
+                      <button
+                        type="button"
+                        onClick={() => void takeControl(false)}
+                      >
                         Take control
                       </button>
-                      <button type="button" className="ghost" onClick={() => void takeControl(true)}>
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => void takeControl(true)}
+                      >
                         Force
                       </button>
                     </>
@@ -633,13 +683,15 @@ export function App() {
                 {selected.state !== "device" ? (
                   <div className="offline">
                     <p>Device is {selected.state}.</p>
-                    {selected.source === "genymotion" && selected.genymotionUuid ? (
+                    {selected.source === "genymotion" &&
+                    selected.genymotionUuid ? (
                       <button
                         type="button"
                         onClick={() =>
-                          void genymotionAction(selected.genymotionUuid ?? selected.name, "start").then(
-                            () => refresh(),
-                          )
+                          void genymotionAction(
+                            selected.genymotionUuid ?? selected.name,
+                            "start",
+                          ).then(() => refresh())
                         }
                       >
                         Start VM
@@ -650,25 +702,42 @@ export function App() {
               </div>
 
               <div className="keys">
-                <button type="button" disabled={!lease} onClick={() => sendKey("BACK")}>
+                <button
+                  type="button"
+                  disabled={!lease}
+                  onClick={() => sendKey("BACK")}
+                >
                   Back
                 </button>
-                <button type="button" disabled={!lease} onClick={() => sendKey("HOME")}>
+                <button
+                  type="button"
+                  disabled={!lease}
+                  onClick={() => sendKey("HOME")}
+                >
                   Home
                 </button>
-                <button type="button" disabled={!lease} onClick={() => sendKey("APP_SWITCH")}>
+                <button
+                  type="button"
+                  disabled={!lease}
+                  onClick={() => sendKey("APP_SWITCH")}
+                >
                   Recents
                 </button>
-                <button type="button" disabled={!lease} onClick={() => sendKey("POWER")}>
+                <button
+                  type="button"
+                  disabled={!lease}
+                  onClick={() => sendKey("POWER")}
+                >
                   Power
                 </button>
                 {selected.source === "genymotion" ? (
                   <button
                     type="button"
                     onClick={() =>
-                      void genymotionAction(selected.genymotionUuid ?? selected.name, "stop").then(() =>
-                        refresh(),
-                      )
+                      void genymotionAction(
+                        selected.genymotionUuid ?? selected.name,
+                        "stop",
+                      ).then(() => refresh())
                     }
                   >
                     Stop VM
@@ -698,12 +767,14 @@ export function App() {
                 </button>
               </form>
               <p className="hint">
-                Click the screen, then type or swipe. Press ? for shortcuts. Drag to scroll; hold for a
-                long press; use the wheel to scroll.
+                Click the screen, then type or swipe. Press ? for shortcuts.
+                Drag to scroll; hold for a long press; use the wheel to scroll.
               </p>
             </>
           ) : (
-            <div className="empty">Select a device to watch and control it.</div>
+            <div className="empty">
+              Select a device to watch and control it.
+            </div>
           )}
         </section>
 
@@ -716,9 +787,13 @@ export function App() {
               if (!selected) {
                 return;
               }
-              void fetchLogcat(selected.id).then(setLogcat).catch((err: unknown) => {
-                setLogcat(err instanceof Error ? err.message : "logcat failed");
-              });
+              void fetchLogcat(selected.id)
+                .then(setLogcat)
+                .catch((err: unknown) => {
+                  setLogcat(
+                    err instanceof Error ? err.message : "logcat failed",
+                  );
+                });
             }}
           >
             Refresh log
@@ -732,7 +807,9 @@ export function App() {
               if (!selected) {
                 return;
               }
-              void fetchApps(selected.id).then(setApps).catch(() => setApps([]));
+              void fetchApps(selected.id)
+                .then(setApps)
+                .catch(() => setApps([]));
             }}
           >
             List apps
@@ -743,8 +820,8 @@ export function App() {
             ))}
           </ul>
           <p className="hint">
-            Install, uninstall, and launch stay gated behind confirm in the API. Run those yourself
-            on a physical phone if you prefer.
+            Install, uninstall, and launch stay gated behind confirm in the API.
+            Run those yourself on a physical phone if you prefer.
           </p>
         </aside>
       </main>

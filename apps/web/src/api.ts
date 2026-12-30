@@ -38,11 +38,17 @@ async function parse<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function fetchDevices(): Promise<{ devices: DeviceInfo[]; leases: Lease[] }> {
+export async function fetchDevices(): Promise<{
+  devices: DeviceInfo[];
+  leases: Lease[];
+}> {
   return parse(await fetch("/api/devices"));
 }
 
-export async function acquireLease(deviceId: string, force = false): Promise<Lease> {
+export async function acquireLease(
+  deviceId: string,
+  force = false,
+): Promise<Lease> {
   const body = await parse<{ lease: Lease }>(
     await fetch(`/api/devices/${encodeURIComponent(deviceId)}/lease`, {
       method: "POST",
@@ -53,17 +59,26 @@ export async function acquireLease(deviceId: string, force = false): Promise<Lea
   return body.lease;
 }
 
-export async function heartbeat(deviceId: string, leaseToken: string): Promise<void> {
+export async function heartbeat(
+  deviceId: string,
+  leaseToken: string,
+): Promise<void> {
   await parse(
-    await fetch(`/api/devices/${encodeURIComponent(deviceId)}/lease/heartbeat`, {
-      method: "POST",
-      headers: headers(leaseToken),
-      body: JSON.stringify({}),
-    }),
+    await fetch(
+      `/api/devices/${encodeURIComponent(deviceId)}/lease/heartbeat`,
+      {
+        method: "POST",
+        headers: headers(leaseToken),
+        body: JSON.stringify({}),
+      },
+    ),
   );
 }
 
-export async function releaseLease(deviceId: string, leaseToken: string): Promise<void> {
+export async function releaseLease(
+  deviceId: string,
+  leaseToken: string,
+): Promise<void> {
   await fetch(`/api/devices/${encodeURIComponent(deviceId)}/lease`, {
     method: "DELETE",
     headers: headers(leaseToken),
@@ -76,18 +91,23 @@ export async function postControl(
   path: string,
   body: unknown,
 ): Promise<void> {
-  const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/${path}`, {
-    method: "POST",
-    headers: headers(leaseToken),
-    body: JSON.stringify(body),
-  });
+  const res = await fetch(
+    `/api/devices/${encodeURIComponent(deviceId)}/${path}`,
+    {
+      method: "POST",
+      headers: headers(leaseToken),
+      body: JSON.stringify(body),
+    },
+  );
   if (!res.ok) {
     throw new Error(await res.text());
   }
 }
 
 export async function fetchLogcat(deviceId: string): Promise<string> {
-  const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/logcat?lines=200`);
+  const res = await fetch(
+    `/api/devices/${encodeURIComponent(deviceId)}/logcat?lines=200`,
+  );
   if (!res.ok) {
     throw new Error(await res.text());
   }
@@ -105,12 +125,18 @@ export async function fetchGenymotionStatus(): Promise<{ doctor: string }> {
   return parse(await fetch("/api/genymotion/status"));
 }
 
-export async function genymotionAction(id: string, action: "start" | "stop"): Promise<void> {
-  const res = await fetch(`/api/genymotion/${encodeURIComponent(id)}/${action}`, {
-    method: "POST",
-    headers: headers(),
-    body: "{}",
-  });
+export async function genymotionAction(
+  id: string,
+  action: "start" | "stop",
+): Promise<void> {
+  const res = await fetch(
+    `/api/genymotion/${encodeURIComponent(id)}/${action}`,
+    {
+      method: "POST",
+      headers: headers(),
+      body: "{}",
+    },
+  );
   if (!res.ok) {
     throw new Error(await res.text());
   }

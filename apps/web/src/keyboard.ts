@@ -56,10 +56,18 @@ export function isTypingTarget(target: EventTarget | null): boolean {
     return false;
   }
   const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable
+  );
 }
 
-export function mapKeyboardEvent(event: KeyInput, context: KeyContext): KeyAction | null {
+export function mapKeyboardEvent(
+  event: KeyInput,
+  context: KeyContext,
+): KeyAction | null {
   if (context.typing) {
     return null;
   }
@@ -77,7 +85,10 @@ export function mapKeyboardEvent(event: KeyInput, context: KeyContext): KeyActio
       return { type: "ui", action: "rescan" };
     }
     if (event.key === "c" || event.key === "C") {
-      return { type: "ui", action: event.shiftKey ? "force-control" : "take-control" };
+      return {
+        type: "ui",
+        action: event.shiftKey ? "force-control" : "take-control",
+      };
     }
     if (event.key === "x" || event.key === "X") {
       return { type: "ui", action: "release" };
@@ -94,7 +105,10 @@ export function mapKeyboardEvent(event: KeyInput, context: KeyContext): KeyActio
   if (event.altKey && event.key === "ArrowLeft") {
     return { type: "key", key: "BACK" };
   }
-  if (event.altKey && (event.key === "Home" || event.key === "h" || event.key === "H")) {
+  if (
+    event.altKey &&
+    (event.key === "Home" || event.key === "h" || event.key === "H")
+  ) {
     return { type: "key", key: "HOME" };
   }
   if (modifier) {
@@ -114,7 +128,10 @@ export function mapKeyboardEvent(event: KeyInput, context: KeyContext): KeyActio
 }
 
 export const SHORTCUT_HELP: Array<{ keys: string; action: string }> = [
-  { keys: "Click screen, then type", action: "Send letters to the focused field" },
+  {
+    keys: "Click screen, then type",
+    action: "Send letters to the focused field",
+  },
   { keys: "Esc", action: "Back" },
   { keys: "Home", action: "Home" },
   { keys: "End / F2", action: "Recents" },

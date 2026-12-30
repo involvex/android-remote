@@ -5,7 +5,7 @@
   "scripts": {
     "start": "bun src/index.ts",
     "http": "bun src/http.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.3",

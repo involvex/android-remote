@@ -5,7 +5,10 @@ import type { HostConfig } from "./config.js";
 import { createAndroidRemoteMcp } from "./mcp-tools.js";
 import { RemoteApi } from "./remote-api.js";
 
-export async function mountMcp(app: Express, config: HostConfig): Promise<void> {
+export async function mountMcp(
+  app: Express,
+  config: HostConfig,
+): Promise<void> {
   const api = new RemoteApi({
     baseUrl: `http://${config.host}:${config.port}`,
     token: config.token,

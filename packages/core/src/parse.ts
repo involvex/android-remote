@@ -1,4 +1,9 @@
-import type { DeviceState, GmtoolInstance, GmtoolListResult, UiNode } from "./types.js";
+import type {
+  DeviceState,
+  GmtoolInstance,
+  GmtoolListResult,
+  UiNode,
+} from "./types.js";
 
 const ADB_STATES = new Set<DeviceState>([
   "device",
@@ -53,7 +58,9 @@ export function parseAdbDevices(stdout: string): AdbDeviceRow[] {
   return rows;
 }
 
-export function parseWmSize(stdout: string): { width: number; height: number } | null {
+export function parseWmSize(
+  stdout: string,
+): { width: number; height: number } | null {
   const match = stdout.match(/(?:Physical|Override) size:\s*(\d+)x(\d+)/i);
   if (!match?.[1] || !match[2]) {
     return null;
@@ -128,7 +135,11 @@ export function findUiNode(
   const id = query.resourceId;
   return (
     nodes.find((node) => {
-      if (text && !node.text.toLowerCase().includes(text) && !node.contentDesc.toLowerCase().includes(text)) {
+      if (
+        text &&
+        !node.text.toLowerCase().includes(text) &&
+        !node.contentDesc.toLowerCase().includes(text)
+      ) {
         return false;
       }
       if (desc && !node.contentDesc.toLowerCase().includes(desc)) {

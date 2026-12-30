@@ -24,7 +24,10 @@ export class RemoteApi {
   async request<T>(path: string, init?: RequestInit): Promise<T> {
     const res = await fetch(`${this.options.baseUrl}${path}`, {
       ...init,
-      headers: { ...this.headers(), ...(init?.headers as Record<string, string> | undefined) },
+      headers: {
+        ...this.headers(),
+        ...(init?.headers as Record<string, string> | undefined),
+      },
     });
     if (!res.ok) {
       const body = await res.text();
@@ -44,9 +47,12 @@ export class RemoteApi {
     if (this.options.token) {
       headers.authorization = `Bearer ${this.options.token}`;
     }
-    const res = await fetch(`${this.options.baseUrl}/api/devices/${encodeURIComponent(deviceId)}/screenshot`, {
-      headers,
-    });
+    const res = await fetch(
+      `${this.options.baseUrl}/api/devices/${encodeURIComponent(deviceId)}/screenshot`,
+      {
+        headers,
+      },
+    );
     if (!res.ok) {
       throw new Error(await res.text());
     }

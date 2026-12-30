@@ -5,7 +5,7 @@
   "scripts": {
     "start": "bun src/index.ts",
     "cli": "bun src/cli.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {

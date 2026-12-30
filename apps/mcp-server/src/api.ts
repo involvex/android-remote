@@ -22,7 +22,10 @@ export class RemoteApi {
   async request<T>(path: string, init?: RequestInit): Promise<T> {
     const res = await fetch(`${this.options.baseUrl}${path}`, {
       ...init,
-      headers: { ...this.headers(), ...(init?.headers as Record<string, string> | undefined) },
+      headers: {
+        ...this.headers(),
+        ...(init?.headers as Record<string, string> | undefined),
+      },
     });
     if (!res.ok) {
       throw new Error((await res.text()) || `HTTP ${res.status}`);

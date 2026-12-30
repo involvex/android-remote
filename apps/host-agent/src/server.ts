@@ -40,7 +40,9 @@ function requireToken(config: HostConfig) {
       next();
       return;
     }
-    res.status(401).json({ error: { code: "unauthenticated", message: "Missing or invalid token" } });
+    res.status(401).json({
+      error: { code: "unauthenticated", message: "Missing or invalid token" },
+    });
   };
 }
 
@@ -51,7 +53,11 @@ export async function createHostAgent(config: HostConfig) {
   const devicesApi = new DeviceClient(adb);
   const leases = new LeaseStore(config.leaseTtlMs);
   const audit = new AuditLog();
-  const streamer = new ScrcpyStreamer(adb, config.adbPath, config.scrcpyServerPath);
+  const streamer = new ScrcpyStreamer(
+    adb,
+    config.adbPath,
+    config.scrcpyServerPath,
+  );
   const streams = new Map<string, LiveStream>();
 
   let cache: { at: number; devices: DeviceInfo[] } = { at: 0, devices: [] };
@@ -67,7 +73,8 @@ export async function createHostAgent(config: HostConfig) {
 
   async function resolveDevice(id: string): Promise<DeviceInfo> {
     const devices = await listDevices();
-    const found = findDevice(devices, id) ?? findDevice(await listDevices(true), id);
+    const found =
+      findDevice(devices, id) ?? findDevice(await listDevices(true), id);
     if (!found) {
       throw new RemoteError("device_not_found", `No device matches ${id}`, 404);
     }
@@ -251,7 +258,12 @@ export async function createHostAgent(config: HostConfig) {
     "/api/devices/:id/install",
     control("install", async (device, req) => {
       requireConfirm(req.body);
-      return { output: await devicesApi.installApk(device, String(req.body.apkPath ?? "")) };
+      return {
+        output: await devicesApi.installApk(
+          device,
+          String(req.body.apkPath ?? ""),
+        ),
+      };
     }),
   );
 
@@ -259,7 +271,12 @@ export async function createHostAgent(config: HostConfig) {
     "/api/devices/:id/uninstall",
     control("uninstall", async (device, req) => {
       requireConfirm(req.body);
-      return { output: await devicesApi.uninstall(device, String(req.body.packageName ?? "")) };
+      return {
+        output: await devicesApi.uninstall(
+          device,
+          String(req.body.packageName ?? ""),
+        ),
+      };
     }),
   );
 
@@ -267,14 +284,23 @@ export async function createHostAgent(config: HostConfig) {
     "/api/devices/:id/launch",
     control("launch", async (device, req) => {
       requireConfirm(req.body);
-      return { output: await devicesApi.launch(device, String(req.body.packageName ?? "")) };
+      return {
+        output: await devicesApi.launch(
+          device,
+          String(req.body.packageName ?? ""),
+        ),
+      };
     }),
   );
 
   app.post(
     "/api/devices/:id/push",
     control("push", async (device, req) => {
-      await devicesApi.push(device, String(req.body.localPath ?? ""), String(req.body.remotePath ?? ""));
+      await devicesApi.push(
+        device,
+        String(req.body.localPath ?? ""),
+        String(req.body.remotePath ?? ""),
+      );
       return { ok: true };
     }),
   );
@@ -282,7 +308,11 @@ export async function createHostAgent(config: HostConfig) {
   app.post(
     "/api/devices/:id/pull",
     control("pull", async (device, req) => {
-      await devicesApi.pull(device, String(req.body.remotePath ?? ""), String(req.body.localPath ?? ""));
+      await devicesApi.pull(
+        device,
+        String(req.body.remotePath ?? ""),
+        String(req.body.localPath ?? ""),
+      );
       return { ok: true };
     }),
   );
@@ -306,7 +336,10 @@ export async function createHostAgent(config: HostConfig) {
   app.get(
     "/api/genymotion/status",
     asyncHandler(async (_req, res) => {
-      res.json({ doctor: await gmtool.doctor(), instances: await gmtool.list() });
+      res.json({
+        doctor: await gmtool.doctor(),
+        instances: await gmtool.list(),
+      });
     }),
   );
 
@@ -328,8 +361,13 @@ export async function createHostAgent(config: HostConfig) {
     "/api/genymotion/:id/start",
     asyncHandler(async (req, res) => {
       const id = String(req.params.id);
-      const result = await audit.wrap(actorFrom(req), ownerFrom(req), id, "genymotion_start", id, () =>
-        gmtool.start(id),
+      const result = await audit.wrap(
+        actorFrom(req),
+        ownerFrom(req),
+        id,
+        "genymotion_start",
+        id,
+        () => gmtool.start(id),
       );
       cache.at = 0;
       res.json(result);
@@ -340,8 +378,13 @@ export async function createHostAgent(config: HostConfig) {
     "/api/genymotion/:id/stop",
     asyncHandler(async (req, res) => {
       const id = String(req.params.id);
-      const result = await audit.wrap(actorFrom(req), ownerFrom(req), id, "genymotion_stop", id, () =>
-        gmtool.stop(id),
+      const result = await audit.wrap(
+        actorFrom(req),
+        ownerFrom(req),
+        id,
+        "genymotion_stop",
+        id,
+        () => gmtool.stop(id),
       );
       cache.at = 0;
       res.json(result);
@@ -360,8 +403,13 @@ export async function createHostAgent(config: HostConfig) {
     asyncHandler(async (req, res) => {
       requireConfirm(req.body);
       const id = String(req.params.id);
-      const result = await audit.wrap(actorFrom(req), ownerFrom(req), id, "genymotion_delete", id, () =>
-        gmtool.delete(id),
+      const result = await audit.wrap(
+        actorFrom(req),
+        ownerFrom(req),
+        id,
+        "genymotion_delete",
+        id,
+        () => gmtool.delete(id),
       );
       cache.at = 0;
       res.json(result);
@@ -380,7 +428,10 @@ export async function createHostAgent(config: HostConfig) {
     "/api/genymotion/create",
     asyncHandler(async (req, res) => {
       requireConfirm(req.body);
-      const result = await gmtool.create(String(req.body.name ?? ""), String(req.body.profile ?? ""));
+      const result = await gmtool.create(
+        String(req.body.name ?? ""),
+        String(req.body.profile ?? ""),
+      );
       cache.at = 0;
       res.json(result);
     }),
@@ -389,7 +440,11 @@ export async function createHostAgent(config: HostConfig) {
   if (existsSync(config.webDist)) {
     app.use(express.static(config.webDist));
     app.use((req, res, next) => {
-      if (req.path.startsWith("/api") || req.path.startsWith("/ws") || req.path.startsWith("/mcp")) {
+      if (
+        req.path.startsWith("/api") ||
+        req.path.startsWith("/ws") ||
+        req.path.startsWith("/mcp")
+      ) {
         next();
         return;
       }
@@ -399,7 +454,9 @@ export async function createHostAgent(config: HostConfig) {
     app.get("/", (_req, res) => {
       res
         .type("text/plain")
-        .send("Android Remote host agent is running. Build the web UI with bun run web:build.");
+        .send(
+          "Android Remote host agent is running. Build the web UI with bun run web:build.",
+        );
     });
   }
 
@@ -407,7 +464,10 @@ export async function createHostAgent(config: HostConfig) {
   const wss = new WebSocketServer({ noServer: true });
 
   server.on("upgrade", (req, socket, head) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    const url = new URL(
+      req.url ?? "/",
+      `http://${req.headers.host ?? "localhost"}`,
+    );
     if (!url.pathname.startsWith("/ws/devices/")) {
       socket.destroy();
       return;
@@ -425,7 +485,10 @@ export async function createHostAgent(config: HostConfig) {
   });
 
   wss.on("connection", (ws: WebSocket, req) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    const url = new URL(
+      req.url ?? "/",
+      `http://${req.headers.host ?? "localhost"}`,
+    );
     const id = decodeURIComponent(url.pathname.replace("/ws/devices/", ""));
     void attachSocket(ws, id);
   });
@@ -453,7 +516,11 @@ export async function createHostAgent(config: HostConfig) {
               return;
             }
             if (packet.kind === "session") {
-              sendJson({ type: "session", width: packet.width, height: packet.height });
+              sendJson({
+                type: "session",
+                width: packet.width,
+                height: packet.height,
+              });
               return;
             }
             const header = Buffer.alloc(2);

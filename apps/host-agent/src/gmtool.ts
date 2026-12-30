@@ -22,7 +22,8 @@ export class GmtoolClient {
     const parsed = parseGmtoolJson(result.stdout || result.stderr);
     const exit = parsed.exit_code ?? result.code;
     if (exit !== 0) {
-      const message = parsed.error?.message || result.stderr || `gmtool exited ${exit}`;
+      const message =
+        parsed.error?.message || result.stderr || `gmtool exited ${exit}`;
       throw mapGmtoolExit(exit, message);
     }
     return parsed;
@@ -41,7 +42,11 @@ export class GmtoolClient {
   }
 
   async doctor(): Promise<string> {
-    const result = await this.runner.execFile(this.gmtoolPath, ["doctor"], 30000);
+    const result = await this.runner.execFile(
+      this.gmtoolPath,
+      ["doctor"],
+      30000,
+    );
     return (result.stdout || result.stderr).trim();
   }
 

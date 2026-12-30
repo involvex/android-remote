@@ -10,7 +10,9 @@ export function actorFrom(req: Request): Actor {
 }
 
 export function ownerFrom(req: Request): string {
-  return String(req.header("x-android-remote-owner") ?? req.body?.owner ?? "anonymous");
+  return String(
+    req.header("x-android-remote-owner") ?? req.body?.owner ?? "anonymous",
+  );
 }
 
 export function leaseTokenFrom(req: Request): string | undefined {
@@ -25,7 +27,11 @@ export function leaseTokenFrom(req: Request): string | undefined {
 }
 
 export function requireConfirm(body: unknown): void {
-  if (!body || typeof body !== "object" || (body as { confirm?: unknown }).confirm !== true) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    (body as { confirm?: unknown }).confirm !== true
+  ) {
     throw new RemoteError(
       "confirm_required",
       "This action needs confirm: true",
