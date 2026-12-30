@@ -1,0 +1,6 @@
+[install]
+linker = "hoisted"
+
+[test]
+root = "."
+timeout = 15000

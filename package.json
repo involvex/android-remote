@@ -1,0 +1,31 @@
+{
+  "name": "android-remote",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Web, REST, and MCP control of real Android devices and Genymotion VMs",
+  "type": "module",
+  "packageManager": "bun@1.5.1",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "host-agent": "bun run --filter @android-remote/host-agent start",
+    "mcp": "bun run --filter @android-remote/mcp-server start",
+    "web:dev": "bun run --filter @android-remote/web dev",
+    "web:build": "bun run --filter @android-remote/web build",
+    "api-server": "bun run --filter @android-remote/api-server start",
+    "setup:scrcpy": "bun apps/host-agent/scripts/setup-scrcpy-server.mjs",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test",
+    "build": "bun run --filter '*' build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.19",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.0"
+  }
+}
